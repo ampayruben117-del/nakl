@@ -52,6 +52,9 @@ input[type=search]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;bord
 #list li:hover,#list li.sel{background:var(--bg)}
 #list .n{flex:1}#list .n b{font-weight:600;display:block;line-height:1.25}#list .n span{font-size:13px;color:var(--mute)}
 #list .d{font:600 14px Barlow,sans-serif;white-space:nowrap;text-align:right}#list .d small{display:block;color:var(--mute);font-weight:500;font-size:12px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}.facts div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px}.facts b{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif;color:var(--acc);white-space:nowrap}.facts span{font-size:12px;color:var(--mute);line-height:1.2;display:block}
+.sm{font-size:14px;margin:6px 0;color:var(--ink)}.wide{width:100%;min-height:44px;margin-top:6px;border-radius:10px;border:0;background:var(--acc);color:#fff;font:600 15px Barlow,sans-serif;cursor:pointer}
+@media(max-width:420px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lh{display:flex;justify-content:space-between;align-items:baseline;padding:12px 16px 6px}
 .lh h2{margin:0}.lh span{font-size:13px;color:var(--mute)}
 .empty{padding:16px;color:var(--mute)}
@@ -84,18 +87,26 @@ footer a{color:inherit}
       <input type="search" id="q" placeholder="Hanapin: Jollibee, Mercury, school…" aria-label="Maghanap ng lugar">
       <div class="chips" id="chips"></div>
     </div>
+    <div class="sec" id="about">
+      <h2>Tungkol sa Sorrento Oasis</h2>
+      <div class="facts"><div><b>17</b><span>gusali</span></div><div><b>5</b><span>palapag bawat isa</span></div><div><b>≈2,617</b><span>units lahat</span></div><div><b>6.3 ha</b><span>lupa, 2 phase</span></div></div>
+      <p class="sm">Phase 1: 9 gusali, 1,407 units (3.3 ha). Studio, 1BR at 2BR, mga 20–45 sqm. Developer: Filinvest (Aspire). Hindi pare-pareho ang bilang ng units sa iba't ibang source, kaya tantya ang 2,617.</p>
+      <p class="sm"><b>Amenities:</b> clubhouse na may lounge, lap pool, adult at kiddie pools, wading pool, play park, basketball court, convertible tennis court, fitness gym, music at game rooms, function hall, bath house, meditation pad, jogging path at trellised walkways, cascading water feature, citrus gardens, Piazza de Sorrento (car-free plaza), 24/7 security.</p>
+      <button class="wide" id="inside">Tingnan ang loob ng Sorrento (bawat building)</button>
+    </div>
     <div class="sec">
       <h2>Pinakamalapit sa Sorrento Oasis</h2>
       <div class="near" id="near"></div>
     </div>
     <div class="lh"><h2 id="lt">Lahat ng lugar</h2><span id="lc"></span></div>
     <ul id="list"></ul>
-    <footer>Distansya ay tuwid na sukat mula sa gitna ng Sorrento Oasis; ang oras ng lakad ay tantya (×1.3 ng distansya, 80 m kada minuto). Datos: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), kinuha Disyembre 2026. Puwedeng may kulang o luma nang lugar.</footer>
+    <footer>Bilang ng gusali at units: Filinvest project sheet, Lionunion, Balayhub at Philstar (2012); mga letra ng building mula sa OpenStreetMap, may ilang gusaling wala pang letra doon. Distansya ay tuwid na sukat mula sa gitna ng Sorrento Oasis; ang oras ng lakad ay tantya (×1.3 ng distansya, 80 m kada minuto). Datos: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), kinuha Disyembre 2026. Puwedeng may kulang o luma nang lugar.</footer>
   </aside>
 </main>
 <script>
 {
 const CATS={
+ sor:{n:'Sa loob ng Sorrento',c:'#e8452c',g:'SO',p:0},
  mall:{n:'Mall at Supermarket',c:'#d6336c',g:'M',p:1},
  school:{n:'Paaralan',c:'#1c7ed6',g:'S',p:1},
  health:{n:'Ospital at Klinika',c:'#e03131',g:'+',p:1},
@@ -134,6 +145,7 @@ let boxes=[];
 function free(b){for(const o of boxes)if(b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])return false;boxes.push(b);return true}
 function halo(t,x,y,P){ctx.strokeStyle=P.halo;ctx.lineWidth=3.5;ctx.lineJoin='round';ctx.strokeText(t,x,y);ctx.fillText(t,x,y)}
 function visible(p){return on[p.cat]&&(!q||p.lname.includes(q))}
+function shown(p){const pr=CATS[p.cat].p,s=view.s;return q||p===sel||pr===0&&s>1.1||pr===1&&s>0.25||pr===2&&s>0.5||pr===3&&s>0.95||pr===4&&s>1.6}
 function draw(){
  dirty=false;const P=isDark()?PAL.dark:PAL.light,s=view.s;
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=P.bg;ctx.fillRect(0,0,W,H);boxes=[];
@@ -143,6 +155,9 @@ function draw(){
   ctx.lineWidth=w.t==='l2'?1.5:w.k==='river'?Math.max(4,45*s):Math.max(1,3*s);ctx.stroke()}
  if(s>0.55){ctx.beginPath();for(const b of D.bld){if(inView(b.b))path(b.p,1)}ctx.fillStyle=P.bld;ctx.fill();if(s>1.4){ctx.strokeStyle=P.bldE;ctx.lineWidth=0.7;ctx.stroke()}}
  if(SOR){ctx.beginPath();path(SOR,1);ctx.fillStyle=P.sorF;ctx.fill();ctx.setLineDash([6,4]);ctx.strokeStyle=P.sorS;ctx.lineWidth=2.5;ctx.stroke();ctx.setLineDash([])}
+ const inner=s>1.1&&D.sor;
+ if(inner){for(const a of D.sor.am)if(a.p){ctx.beginPath();path(a.p,1);ctx.fillStyle=a.k==='pool'?'#4dabf7':a.k==='court'?'#d9a066':'#8fcf7a';ctx.fill()}
+  for(const b of D.sor.bld){ctx.beginPath();path(b.p,1);ctx.fillStyle=b.k==='res'?(isDark()?'#7a3b33':'#f4b9ad'):(isDark()?'#6b5a2a':'#f3d58c');ctx.fill();ctx.strokeStyle=b.k==='res'?P.sorS:'#b8892c';ctx.lineWidth=1.5;ctx.stroke()}}
  const vis=r=>r.c<=3||(r.c===4&&s>0.3)||s>0.9;
  for(const pass of[0,1])for(let c=6;c>=1;c--){ctx.beginPath();let any=0;
   for(const r of D.roadsBy[c]){if(!vis(r)||!inView(r.b,20))continue;path(r.p,0);any=1}
@@ -159,9 +174,13 @@ function draw(){
  // reserve Sorrento label space
  const hx=sx(HOME[0]),hy=sy(HOME[1]);
  ctx.font='700 '+(s>1?22:18)+'px "Barlow Condensed",sans-serif';const lab='SORRENTO OASIS',lw=ctx.measureText(lab).width;
- free([hx-lw/2-4,hy-44,hx+lw/2+4,hy+14]);
+ let ly=hy-28;if(inner){ly=sy(Math.min(...SOR.map(p=>p[1])))-16}
+ free(inner?[hx-lw/2-4,ly-12,hx+lw/2+4,ly+12]:[hx-lw/2-4,hy-44,hx+lw/2+4,hy+14]);
+ if(inner){ctx.textAlign='center';ctx.textBaseline='middle';for(const b of D.sor.bld){const x=sx(b.c[0]),y=sy(b.c[1]),big=b.k==='res';const t=big?(b.l?'Bldg '+b.l:'Bldg ?'):b.t;
+  ctx.font=(big?'700 '+Math.min(18,Math.max(11,5*s)):'600 11')+'px "Barlow Condensed",sans-serif';const tw=ctx.measureText(t).width;
+  if((b.b[2]-b.b[0])*s<tw*.6&&!big)continue;free([x-tw/2,y-8,x+tw/2,y+8]);ctx.fillStyle=big?(b.l?P.txt:P.area):'#7a5a12';halo(t,x,y,P)}}
  // POIs
- const pts=[];for(const p of D.pois){if(!visible(p))continue;const pr=CATS[p.cat].p;if(!(q||p===sel||pr===1&&s>0.25||pr===2&&s>0.5||pr===3&&s>0.95||pr===4&&s>1.6))continue;const x=sx(p.x),y=sy(p.y);if(x<-20||y<-20||x>W+20||y>H+20)continue;pts.push([p,x,y])}
+ const pts=[];for(const p of D.pois){if(!visible(p)||p.nb&&p!==sel)continue;if(!shown(p))continue;const x=sx(p.x),y=sy(p.y);if(x<-20||y<-20||x>W+20||y>H+20)continue;pts.push([p,x,y])}
  pts.sort((a,b)=>(a[0]===sel?-1:0)-(b[0]===sel?-1:0)||CATS[a[0].cat].p-CATS[b[0].cat].p||a[0].d-b[0].d);
  // road labels
  ctx.font='italic 600 12px Barlow,sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';
@@ -190,9 +209,9 @@ function draw(){
   const opts=[[x+12,y,'left',x+10,x+14+tw],[x-12,y,'right',x-14-tw,x-10]];
   for(const[tx,ty,al,b0,b1]of opts){if(p===sel||free([b0,ty-8,b1,ty+8])){ctx.textAlign=al;ctx.fillStyle=p===sel?CATS[p.cat].c:P.txt;halo(p.name,tx,ty,P);break}}}
  // Sorrento on top
- ctx.font='700 '+(s>1?22:18)+'px "Barlow Condensed",sans-serif';ctx.fillStyle=P.sorS;ctx.textAlign='center';ctx.textBaseline='middle';halo(lab,hx,hy-28,P);
- ctx.font='600 12px Barlow,sans-serif';ctx.fillStyle=P.txt;halo('Nandito kami',hx,hy-10,P);
- ctx.beginPath();ctx.arc(hx,hy+4,8,0,7);ctx.fillStyle=P.sorS;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();
+ ctx.font='700 '+(s>1?22:18)+'px "Barlow Condensed",sans-serif';ctx.fillStyle=P.sorS;ctx.textAlign='center';ctx.textBaseline='middle';halo(lab,hx,ly,P);
+ if(!inner){ctx.font='600 12px Barlow,sans-serif';ctx.fillStyle=P.txt;halo('Nandito kami',hx,hy-10,P);
+ ctx.beginPath();ctx.arc(hx,hy+4,8,0,7);ctx.fillStyle=P.sorS;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke()}
  // scale bar
  const want=110/s,pow=10**Math.floor(Math.log10(want)),nice=[1,2,5,10].map(m=>m*pow).filter(v=>v<=want).pop();
  $('scale').querySelector('span').textContent=fmtD(nice);$('scale').querySelector('i').style.width=nice*s+'px';
@@ -214,11 +233,12 @@ const up=e=>{const r=box.getBoundingClientRect();if(ptrs.has(e.pointerId)&&moved
 box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
 box.addEventListener('wheel',e=>{e.preventDefault();const r=box.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*0.0018),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 box.addEventListener('pointerleave',()=>{if(!ptrs.size)tip.style.display='none'});
-function hit(px,py){let best=null,bd=14;for(const p of D.pois){if(!visible(p))continue;const d=Math.hypot(sx(p.x)-px,sy(p.y)-py);if(d<bd){const pr=CATS[p.cat].p,s=view.s;if(!(q||p===sel||pr===1&&s>0.25||pr===2&&s>0.5||pr===3&&s>0.95||pr===4&&s>1.6))continue;bd=d;best=p}}return best}
+function hit(px,py){let best=null,bd=14;for(const p of D.pois){if(!visible(p))continue;const d=Math.hypot(sx(p.x)-px,sy(p.y)-py);if(d<bd){if(!shown(p)||p.nb&&p!==sel)continue;bd=d;best=p}}return best}
 function hover(px,py,force){const p=hit(px,py);if(!p){tip.style.display='none';return}
  tip.innerHTML='<b>'+esc(p.name)+'</b><span>'+esc(p.subN)+(p.st?' · '+esc(p.st):'')+'</span><br>'+fmtD(p.d)+' mula Sorrento · '+walk(p.d);
  tip.style.display='block';const tw=tip.offsetWidth,th=tip.offsetHeight;tip.style.left=Math.min(W-tw-8,Math.max(8,px+14))+'px';tip.style.top=Math.max(8,py-th-12)+'px'}
 function select(p,fly=true){sel=p;dirty=true;renderList();if(p&&fly)flyTo(p.x,p.y)}
+$('inside').onclick=()=>{select(null,false);flyTo(HOME[0],HOME[1],Math.min(W,H)/340);if(innerWidth<=900)box.scrollIntoView({behavior:reduce?'auto':'smooth'})};
 $('zin').onclick=()=>zoomAt(1.5);$('zout').onclick=()=>zoomAt(1/1.5);$('home').onclick=()=>{select(null,false);tip.style.display='none';flyTo(HOME[0],HOME[1],fitS())};
 box.tabIndex=0;box.addEventListener('keydown',e=>{const k=e.key,st=80/view.s;if(k==='+'||k==='=')zoomAt(1.4);else if(k==='-')zoomAt(1/1.4);else if(k==='ArrowLeft')view.x-=st;else if(k==='ArrowRight')view.x+=st;else if(k==='ArrowUp')view.y-=st;else if(k==='ArrowDown')view.y+=st;else return;e.preventDefault();dirty=true});
 const fitS=()=>Math.min(W,H)/1500;
@@ -226,8 +246,8 @@ const fitS=()=>Math.min(W,H)/1500;
 function renderChips(){const cnt={};for(const p of D.pois)cnt[p.cat]=(cnt[p.cat]||0)+1;
  $('chips').innerHTML=Object.entries(CATS).filter(([k])=>cnt[k]).map(([k,c])=>'<button class="chip'+(on[k]?'':' off')+'" data-k="'+k+'" aria-pressed="'+on[k]+'"><span class="dot" style="background:'+c.c+'">'+c.g+'</span>'+c.n+' <em>'+cnt[k]+'</em></button>').join('')}
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;on[b.dataset.k]=!on[b.dataset.k];renderChips();renderList();dirty=true});
-function renderNear(){const want=[['mall','Mall/Supermarket'],['school','Paaralan'],['health','Ospital/Klinika'],['pharmacy','Botika'],['worship','Simbahan'],['gov','Barangay/Pulis'],['fuel','Gasolinahan'],['bank','Bangko/ATM'],['food','Kainan'],['transit','Sakayan']];
- $('near').innerHTML=want.map(([k,l])=>{const p=D.pois.filter(x=>x.cat===k).sort((a,b)=>a.d-b.d)[0];if(!p)return'';const c=CATS[k];
+function renderNear(){const want=[['sor','Sa loob ng Sorrento'],['mall','Mall/Supermarket'],['school','Paaralan'],['health','Ospital/Klinika'],['pharmacy','Botika'],['worship','Simbahan'],['gov','Barangay/Pulis'],['fuel','Gasolinahan'],['bank','Bangko/ATM'],['food','Kainan'],['transit','Sakayan']];
+ $('near').innerHTML=want.map(([k,l])=>{const p=k==='sor'?D.pois.find(x=>x.cat==='sor'&&x.name.startsWith('Main gate')):D.pois.filter(x=>x.cat===k).sort((a,b)=>a.d-b.d)[0];if(!p)return'';const c=CATS[k];
   return'<button data-i="'+p.i+'"><span class="dot" style="background:'+c.c+'">'+c.g+'</span><span><small>'+l+'</small><strong>'+esc(p.name)+'</strong><small>'+fmtD(p.d)+' · '+walk(p.d)+'</small></span></button>'}).join('')}
 $('near').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(D.pois[+b.dataset.i])});
 function renderList(){const L=D.pois.filter(visible).sort((a,b)=>a.d-b.d);$('lc').textContent=L.length+' lugar';$('lt').textContent=q?'Resulta ng hanap':'Lahat ng lugar, pinakamalapit muna';
@@ -244,8 +264,14 @@ async function load(){const res=await fetch('data.json');const rd=res.body.getRe
  const areas=raw.areas.map(([k,n,p])=>({k,n,p,b:bboxOf(p),c:centroid(p)}));areas.sort((a,b)=>(b.b[2]-b.b[0])*(b.b[3]-b.b[1])-(a.b[2]-a.b[0])*(a.b[3]-a.b[1]));
  const s=areas.find(a=>a.n==='Sorrento Oasis');if(s){SOR=s.p;HOME=s.c}
  const roads=raw.roads.map(([c,n,p])=>({c,n,p,b:bboxOf(p)}));const roadsBy=[[],[],[],[],[],[],[]];for(const r of roads)roadsBy[r.c].push(r);
- const pois=raw.pois.map(([name,cat,x,y,sub,st],i)=>({name,cat,x,y,sub,st,i,subN:SUB[sub]||CATS[cat].n,lname:(name+' '+(SUB[sub]||'')+' '+CATS[cat].n+' '+sub).toLowerCase(),d:Math.hypot(x-HOME[0],y-HOME[1])}));
- D={areas,roadsBy,named:raw.water.filter(w=>w[0]==='l'&&w[2]&&w[1]==='river').map(w=>({c:0,n:w[2],p:w[3],b:bboxOf(w[3]),w:1})).concat(roads.filter(r=>r.n).sort((a,b)=>a.c-b.c)),water:raw.water.map(([t,k,n,p])=>({t,k,n,p,b:bboxOf(p)})),bld:raw.bld.map(p=>({p,b:bboxOf(p)})),pois};
+ const pois=raw.pois.filter(p=>p[0]!=='Unit N').map(([name,cat,x,y,sub,st],i)=>({name,cat,x,y,sub,st,i,subN:SUB[sub]||CATS[cat].n,lname:(name+' '+(SUB[sub]||'')+' '+CATS[cat].n+' '+sub).toLowerCase(),d:Math.hypot(x-HOME[0],y-HOME[1])}));
+ const SO=raw.sor||{bld:[],am:[]};
+ D={sor:{bld:SO.bld.map(([l,k,p])=>({l,k,p,b:bboxOf(p),c:centroid(p)})),am:SO.am.map(([n,x,y,k,p])=>({n,x,y,k,p}))},areas,roadsBy,named:raw.water.filter(w=>w[0]==='l'&&w[2]&&w[1]==='river').map(w=>({c:0,n:w[2],p:w[3],b:bboxOf(w[3]),w:1})).concat(roads.filter(r=>r.n).sort((a,b)=>a.c-b.c)),water:raw.water.map(([t,k,n,p])=>({t,k,n,p,b:bboxOf(p)})),bld:raw.bld.map(p=>({p,b:bboxOf(p)})),pois};
+ const g=D.sor.am.find(a=>a.k==='gate'&&a.n.startsWith('Main'));
+ for(const b of D.sor.bld)if(b.k!=='res')b.t=g&&Math.hypot(b.c[0]-g.x,b.c[1]-g.y)<35?'Guardhouse':b.k==='row'?'Clubhouse?':'Amenity bldg';
+ const add=(name,x,y,sub)=>{const i=D.pois.length;D.pois.push({name,cat:'sor',x,y,sub,st:'Sorrento Oasis',i,subN:sub,nb:sub.startsWith('Condo'),lname:(name+' '+sub+' sorrento').toLowerCase(),d:Math.hypot(x-HOME[0],y-HOME[1])})};
+ for(const a of D.sor.am)add(a.n,a.x,a.y,'Amenity sa loob');
+ for(const b of D.sor.bld.filter(b=>b.k==='res').sort((a,b)=>(a.l||'~').localeCompare(b.l||'~',undefined,{numeric:true})))add(b.l?'Building '+b.l:'Building (walang letra sa mapa)',b.c[0],b.c[1],'Condo building, 5 palapag');
  resize();view={x:HOME[0],y:HOME[1],s:fitS()};renderChips();renderNear();renderList();$('load').remove();dirty=true}
 load().catch(e=>{$('load').textContent='Hindi ma-load ang datos ng mapa. I-refresh ang page.';console.error(e)});
 requestAnimationFrame(loop);
