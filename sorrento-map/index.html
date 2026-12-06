@@ -90,7 +90,7 @@ footer a{color:inherit}
     <div class="sec" id="about">
       <h2>Tungkol sa Sorrento Oasis</h2>
       <div class="facts"><div><b>17</b><span>gusali</span></div><div><b>15</b><span>gusaling tig-5 palapag</span></div><div><b>2</b><span>gusaling 10 palapag: P at Q</span></div><div><b>≈2,617</b><span>units lahat</span></div></div>
-      <p class="sm">Building P (bago) at Q (luma) ay magkaharap na L-shaped na gusali; ang P ay kahilera ng Building E. 6.3 ha ang buong lupa, 2 phase. Phase 1: 9 gusali, 1,407 units (3.3 ha). Studio, 1BR at 2BR, mga 20–45 sqm. Developer: Filinvest (Aspire). Hindi pare-pareho ang bilang ng units sa iba't ibang source, kaya tantya ang 2,617.</p>
+      <p class="sm">Building P (bago) at Q (luma) ay magkaharap na L-shaped na gusali, sa magkabilang gilid ng tennis court; ang P ay kahilera ng Building N at E. 6.3 ha ang buong lupa, 2 phase. Phase 1: 9 gusali, 1,407 units (3.3 ha). Studio, 1BR at 2BR, mga 20–45 sqm. Developer: Filinvest (Aspire). Hindi pare-pareho ang bilang ng units sa iba't ibang source, kaya tantya ang 2,617.</p>
       <p class="sm"><b>Amenities:</b> clubhouse na may lounge, lap pool, adult at kiddie pools, wading pool, play park, basketball court, convertible tennis court, fitness gym, music at game rooms, function hall, bath house, meditation pad, jogging path at trellised walkways, cascading water feature, citrus gardens, Piazza de Sorrento (car-free plaza), 24/7 security.</p>
       <button class="wide" id="inside">Tingnan ang loob ng Sorrento (bawat building)</button>
     </div>
@@ -100,7 +100,7 @@ footer a{color:inherit}
     </div>
     <div class="lh"><h2 id="lt">Lahat ng lugar</h2><span id="lc"></span></div>
     <ul id="list"></ul>
-    <footer>Bilang ng gusali at units: Filinvest project sheet, Lionunion, Balayhub at Philstar (2012); mga letra ng building mula sa OpenStreetMap, may ilang gusaling wala pang letra doon. Ang P at Q ay itinuro ng residente; magaspang ang hugis nila sa OpenStreetMap. Distansya ay tuwid na sukat mula sa Building P; ang oras ng lakad ay tantya (×1.3 ng distansya, 80 m kada minuto). Datos: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), kinuha Disyembre 2026. Puwedeng may kulang o luma nang lugar.</footer>
+    <footer>Bilang ng gusali at units: Filinvest project sheet, Lionunion, Balayhub at Philstar (2012); mga letra ng building mula sa OpenStreetMap, may ilang gusaling wala pang letra doon. Ang P at Q ay itinuro ng residente. Wala sa OpenStreetMap ang Building P, kaya tantya ang hugis nito (putol-putol ang guhit). Distansya ay tuwid na sukat mula sa Building P; ang oras ng lakad ay tantya (×1.3 ng distansya, 80 m kada minuto). Datos: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), kinuha Disyembre 2026. Puwedeng may kulang o luma nang lugar.</footer>
   </aside>
 </main>
 <script>
@@ -157,7 +157,7 @@ function draw(){
  if(SOR){ctx.beginPath();path(SOR,1);ctx.fillStyle=P.sorF;ctx.fill();ctx.setLineDash([6,4]);ctx.strokeStyle=P.sorS;ctx.lineWidth=2.5;ctx.stroke();ctx.setLineDash([])}
  const inner=s>1.1&&D.sor;
  if(inner){for(const a of D.sor.am)if(a.p){ctx.beginPath();path(a.p,1);ctx.fillStyle=a.k==='pool'?'#4dabf7':a.k==='court'?'#d9a066':'#8fcf7a';ctx.fill()}
-  for(const b of D.sor.bld){ctx.beginPath();path(b.p,1);const rs=b.k!=='amen'&&b.k!=='row';ctx.fillStyle=b.k==='res10'?(isDark()?'#a3473a':'#ee9483'):rs?(isDark()?'#7a3b33':'#f4b9ad'):(isDark()?'#6b5a2a':'#f3d58c');ctx.fill();ctx.strokeStyle=rs?P.sorS:'#b8892c';ctx.lineWidth=b.k==='res10'?2.5:1.5;ctx.stroke()}}
+  for(const b of D.sor.bld){ctx.beginPath();path(b.p,1);const rs=b.k!=='amen'&&b.k!=='row';ctx.fillStyle=b.k==='res10'?(isDark()?'#a3473a':'#ee9483'):rs?(isDark()?'#7a3b33':'#f4b9ad'):(isDark()?'#6b5a2a':'#f3d58c');ctx.fill();ctx.strokeStyle=rs?P.sorS:'#b8892c';ctx.lineWidth=b.k==='res10'?2.5:1.5;if(b.est)ctx.setLineDash([5,3]);ctx.stroke();ctx.setLineDash([])}}
  const vis=r=>r.c<=3||(r.c===4&&s>0.3)||s>0.9;
  for(const pass of[0,1])for(let c=6;c>=1;c--){ctx.beginPath();let any=0;
   for(const r of D.roadsBy[c]){if(!vis(r)||!inView(r.b,20))continue;path(r.p,0);any=1}
@@ -266,7 +266,7 @@ async function load(){const res=await fetch('data.json');const rd=res.body.getRe
  const roads=raw.roads.map(([c,n,p])=>({c,n,p,b:bboxOf(p)}));const roadsBy=[[],[],[],[],[],[],[]];for(const r of roads)roadsBy[r.c].push(r);
  const pois=raw.pois.filter(p=>p[0]!=='Unit N').map(([name,cat,x,y,sub,st],i)=>({name,cat,x,y,sub,st,i,subN:SUB[sub]||CATS[cat].n,lname:(name+' '+(SUB[sub]||'')+' '+CATS[cat].n+' '+sub).toLowerCase(),d:Math.hypot(x-HOME[0],y-HOME[1])}));
  const SO=raw.sor||{bld:[],am:[]};
- D={sor:{bld:SO.bld.map(([l,k,p])=>({l,k,p,b:bboxOf(p),c:centroid(p)})),am:SO.am.map(([n,x,y,k,p])=>({n,x,y,k,p}))},areas,roadsBy,named:raw.water.filter(w=>w[0]==='l'&&w[2]&&w[1]==='river').map(w=>({c:0,n:w[2],p:w[3],b:bboxOf(w[3]),w:1})).concat(roads.filter(r=>r.n).sort((a,b)=>a.c-b.c)),water:raw.water.map(([t,k,n,p])=>({t,k,n,p,b:bboxOf(p)})),bld:raw.bld.map(p=>({p,b:bboxOf(p)})),pois};
+ D={sor:{bld:SO.bld.map(([l,k,p,est])=>({l,k,p,est,b:bboxOf(p),c:centroid(p)})),am:SO.am.map(([n,x,y,k,p])=>({n,x,y,k,p}))},areas,roadsBy,named:raw.water.filter(w=>w[0]==='l'&&w[2]&&w[1]==='river').map(w=>({c:0,n:w[2],p:w[3],b:bboxOf(w[3]),w:1})).concat(roads.filter(r=>r.n).sort((a,b)=>a.c-b.c)),water:raw.water.map(([t,k,n,p])=>({t,k,n,p,b:bboxOf(p)})),bld:raw.bld.map(p=>({p,b:bboxOf(p)})),pois};
  const bp=D.sor.bld.find(b=>b.l==='P');if(bp){HOME=bp.c;for(const p of D.pois)p.d=Math.hypot(p.x-HOME[0],p.y-HOME[1])}
  const g=D.sor.am.find(a=>a.k==='gate'&&a.n.startsWith('Main'));
  for(const b of D.sor.bld)if(b.k==='amen'||b.k==='row')b.t=g&&Math.hypot(b.c[0]-g.x,b.c[1]-g.y)<35?'Guardhouse':b.k==='row'?'Clubhouse?':'Amenity bldg';
