@@ -89,8 +89,8 @@ footer a{color:inherit}
     </div>
     <div class="sec" id="about">
       <h2>Tungkol sa Sorrento Oasis</h2>
-      <div class="facts"><div><b>17</b><span>gusali</span></div><div><b>15</b><span>gusaling tig-5 palapag</span></div><div><b>2</b><span>gusaling 10 palapag: P at Q</span></div><div><b>≈2,617</b><span>units lahat</span></div></div>
-      <p class="sm">Building P (bago) at Q (luma) ay magkaharap na L-shaped na gusali, sa magkabilang gilid ng tennis court; ang P ay kahilera ng Building N at E. 6.3 ha ang buong lupa, 2 phase. Phase 1: 9 gusali, 1,407 units (3.3 ha). Studio, 1BR at 2BR, mga 20–45 sqm. Developer: Filinvest (Aspire). Hindi pare-pareho ang bilang ng units sa iba't ibang source, kaya tantya ang 2,617.</p>
+      <div class="facts"><div><b>18</b><span>gusali sa satellite</span></div><div><b>16</b><span>gusaling tig-5 palapag</span></div><div><b>2</b><span>gusaling 10 palapag: P at Q</span></div><div><b>≈2,617</b><span>units lahat</span></div></div>
+      <p class="sm">Building P (bago) at Q (luma) ay magkaharap na L-shaped na gusali, sa magkabilang gilid ng tennis court; ang P ay kahilera ng Building N at E. 6.3 ha ang buong lupa, 2 phase. Phase 1: 9 gusali, 1,407 units (3.3 ha). Studio, 1BR at 2BR, mga 20–45 sqm. Developer: Filinvest (Aspire). Hindi pare-pareho ang bilang ng units sa iba't ibang source, kaya tantya ang 2,617. 17 gusali ang sabi ng ilang listing, pero 18 ang makikita sa satellite image.</p>
       <p class="sm"><b>Amenities:</b> clubhouse na may lounge, lap pool, adult at kiddie pools, wading pool, play park, basketball court, convertible tennis court, fitness gym, music at game rooms, function hall, bath house, meditation pad, jogging path at trellised walkways, cascading water feature, citrus gardens, Piazza de Sorrento (car-free plaza), 24/7 security.</p>
       <button class="wide" id="inside">Tingnan ang loob ng Sorrento (bawat building)</button>
     </div>
@@ -100,7 +100,7 @@ footer a{color:inherit}
     </div>
     <div class="lh"><h2 id="lt">Lahat ng lugar</h2><span id="lc"></span></div>
     <ul id="list"></ul>
-    <footer>Bilang ng gusali at units: Filinvest project sheet, Lionunion, Balayhub at Philstar (2012); mga letra ng building mula sa OpenStreetMap, may ilang gusaling wala pang letra doon. Ang P at Q ay itinuro ng residente. Wala sa OpenStreetMap ang Building P, kaya tantya ang hugis nito (putol-putol ang guhit). Distansya ay tuwid na sukat mula sa Building P; ang oras ng lakad ay tantya (×1.3 ng distansya, 80 m kada minuto). Datos: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), kinuha Disyembre 2026. Puwedeng may kulang o luma nang lugar.</footer>
+    <footer>Bilang ng gusali at units: Filinvest project sheet, Lionunion, Balayhub at Philstar (2012); mga letra ng building mula sa OpenStreetMap, may ilang gusaling wala pang letra doon. Ang P at Q ay itinuro ng residente. Ang hugis ng Building P at M1 ay iginuhit mula sa satellite image (Esri World Imagery). Distansya ay tuwid na sukat mula sa Building P; ang oras ng lakad ay tantya (×1.3 ng distansya, 80 m kada minuto). Datos: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), kinuha Disyembre 2026. Puwedeng may kulang o luma nang lugar.</footer>
   </aside>
 </main>
 <script>
@@ -269,7 +269,7 @@ async function load(){const res=await fetch('data.json');const rd=res.body.getRe
  D={sor:{bld:SO.bld.map(([l,k,p,est])=>({l,k,p,est,b:bboxOf(p),c:centroid(p)})),am:SO.am.map(([n,x,y,k,p])=>({n,x,y,k,p}))},areas,roadsBy,named:raw.water.filter(w=>w[0]==='l'&&w[2]&&w[1]==='river').map(w=>({c:0,n:w[2],p:w[3],b:bboxOf(w[3]),w:1})).concat(roads.filter(r=>r.n).sort((a,b)=>a.c-b.c)),water:raw.water.map(([t,k,n,p])=>({t,k,n,p,b:bboxOf(p)})),bld:raw.bld.map(p=>({p,b:bboxOf(p)})),pois};
  const bp=D.sor.bld.find(b=>b.l==='P');if(bp){HOME=bp.c;for(const p of D.pois)p.d=Math.hypot(p.x-HOME[0],p.y-HOME[1])}
  const g=D.sor.am.find(a=>a.k==='gate'&&a.n.startsWith('Main'));
- for(const b of D.sor.bld)if(b.k==='amen'||b.k==='row')b.t=g&&Math.hypot(b.c[0]-g.x,b.c[1]-g.y)<35?'Guardhouse':b.k==='row'?'Clubhouse?':'Amenity bldg';
+ for(const b of D.sor.bld)if(b.k==='amen'||b.k==='row')b.t=b.l?b.l:g&&Math.hypot(b.c[0]-g.x,b.c[1]-g.y)<35?'Guardhouse':b.k==='row'?'Clubhouse?':'Amenity bldg';
  const add=(name,x,y,sub)=>{const i=D.pois.length;D.pois.push({name,cat:'sor',x,y,sub,st:'Sorrento Oasis',i,subN:sub,nb:sub.startsWith('Condo'),lname:(name+' '+sub+' sorrento').toLowerCase(),d:Math.hypot(x-HOME[0],y-HOME[1])})};
  for(const a of D.sor.am)add(a.n,a.x,a.y,'Amenity sa loob');
  for(const b of D.sor.bld.filter(b=>b.k==='res'||b.k==='res10').sort((a,b)=>(a.l||'~').localeCompare(b.l||'~',undefined,{numeric:true})))add(b.l?'Building '+b.l+(b.l==='P'?' (tirahan mo)':''):'Building (walang letra sa mapa)',b.c[0],b.c[1],'Condo building, '+(b.k==='res10'?10:5)+' palapag');
