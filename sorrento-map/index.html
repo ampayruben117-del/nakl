@@ -89,18 +89,18 @@ footer a{color:inherit}
     </div>
     <div class="sec" id="about">
       <h2>Tungkol sa Sorrento Oasis</h2>
-      <div class="facts"><div><b>17</b><span>gusali</span></div><div><b>5</b><span>palapag bawat isa</span></div><div><b>≈2,617</b><span>units lahat</span></div><div><b>6.3 ha</b><span>lupa, 2 phase</span></div></div>
-      <p class="sm">Phase 1: 9 gusali, 1,407 units (3.3 ha). Studio, 1BR at 2BR, mga 20–45 sqm. Developer: Filinvest (Aspire). Hindi pare-pareho ang bilang ng units sa iba't ibang source, kaya tantya ang 2,617.</p>
+      <div class="facts"><div><b>17</b><span>gusali</span></div><div><b>15</b><span>gusaling tig-5 palapag</span></div><div><b>2</b><span>gusaling 10 palapag: P at Q</span></div><div><b>≈2,617</b><span>units lahat</span></div></div>
+      <p class="sm">Building P (bago) at Q (luma) ay magkaharap na L-shaped na gusali; ang P ay kahilera ng Building E. 6.3 ha ang buong lupa, 2 phase. Phase 1: 9 gusali, 1,407 units (3.3 ha). Studio, 1BR at 2BR, mga 20–45 sqm. Developer: Filinvest (Aspire). Hindi pare-pareho ang bilang ng units sa iba't ibang source, kaya tantya ang 2,617.</p>
       <p class="sm"><b>Amenities:</b> clubhouse na may lounge, lap pool, adult at kiddie pools, wading pool, play park, basketball court, convertible tennis court, fitness gym, music at game rooms, function hall, bath house, meditation pad, jogging path at trellised walkways, cascading water feature, citrus gardens, Piazza de Sorrento (car-free plaza), 24/7 security.</p>
       <button class="wide" id="inside">Tingnan ang loob ng Sorrento (bawat building)</button>
     </div>
     <div class="sec">
-      <h2>Pinakamalapit sa Sorrento Oasis</h2>
+      <h2>Pinakamalapit sa Building P</h2>
       <div class="near" id="near"></div>
     </div>
     <div class="lh"><h2 id="lt">Lahat ng lugar</h2><span id="lc"></span></div>
     <ul id="list"></ul>
-    <footer>Bilang ng gusali at units: Filinvest project sheet, Lionunion, Balayhub at Philstar (2012); mga letra ng building mula sa OpenStreetMap, may ilang gusaling wala pang letra doon. Distansya ay tuwid na sukat mula sa gitna ng Sorrento Oasis; ang oras ng lakad ay tantya (×1.3 ng distansya, 80 m kada minuto). Datos: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), kinuha Disyembre 2026. Puwedeng may kulang o luma nang lugar.</footer>
+    <footer>Bilang ng gusali at units: Filinvest project sheet, Lionunion, Balayhub at Philstar (2012); mga letra ng building mula sa OpenStreetMap, may ilang gusaling wala pang letra doon. Ang P at Q ay itinuro ng residente; magaspang ang hugis nila sa OpenStreetMap. Distansya ay tuwid na sukat mula sa Building P; ang oras ng lakad ay tantya (×1.3 ng distansya, 80 m kada minuto). Datos: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), kinuha Disyembre 2026. Puwedeng may kulang o luma nang lugar.</footer>
   </aside>
 </main>
 <script>
@@ -157,7 +157,7 @@ function draw(){
  if(SOR){ctx.beginPath();path(SOR,1);ctx.fillStyle=P.sorF;ctx.fill();ctx.setLineDash([6,4]);ctx.strokeStyle=P.sorS;ctx.lineWidth=2.5;ctx.stroke();ctx.setLineDash([])}
  const inner=s>1.1&&D.sor;
  if(inner){for(const a of D.sor.am)if(a.p){ctx.beginPath();path(a.p,1);ctx.fillStyle=a.k==='pool'?'#4dabf7':a.k==='court'?'#d9a066':'#8fcf7a';ctx.fill()}
-  for(const b of D.sor.bld){ctx.beginPath();path(b.p,1);ctx.fillStyle=b.k==='res'?(isDark()?'#7a3b33':'#f4b9ad'):(isDark()?'#6b5a2a':'#f3d58c');ctx.fill();ctx.strokeStyle=b.k==='res'?P.sorS:'#b8892c';ctx.lineWidth=1.5;ctx.stroke()}}
+  for(const b of D.sor.bld){ctx.beginPath();path(b.p,1);const rs=b.k!=='amen'&&b.k!=='row';ctx.fillStyle=b.k==='res10'?(isDark()?'#a3473a':'#ee9483'):rs?(isDark()?'#7a3b33':'#f4b9ad'):(isDark()?'#6b5a2a':'#f3d58c');ctx.fill();ctx.strokeStyle=rs?P.sorS:'#b8892c';ctx.lineWidth=b.k==='res10'?2.5:1.5;ctx.stroke()}}
  const vis=r=>r.c<=3||(r.c===4&&s>0.3)||s>0.9;
  for(const pass of[0,1])for(let c=6;c>=1;c--){ctx.beginPath();let any=0;
   for(const r of D.roadsBy[c]){if(!vis(r)||!inView(r.b,20))continue;path(r.p,0);any=1}
@@ -172,11 +172,11 @@ function draw(){
  // selected line
  if(sel){ctx.beginPath();ctx.moveTo(sx(HOME[0]),sy(HOME[1]));ctx.lineTo(sx(sel.x),sy(sel.y));ctx.strokeStyle=P.sorS;ctx.setLineDash([8,6]);ctx.lineWidth=2.5;ctx.stroke();ctx.setLineDash([])}
  // reserve Sorrento label space
- const hx=sx(HOME[0]),hy=sy(HOME[1]);
+ const SC=centroid(SOR||[[0,0],[1,0],[0,1]]),hx=sx(SC[0]),hy=sy(SC[1]),px=sx(HOME[0]),py=sy(HOME[1]);
  ctx.font='700 '+(s>1?22:18)+'px "Barlow Condensed",sans-serif';const lab='SORRENTO OASIS',lw=ctx.measureText(lab).width;
- let ly=hy-28;if(inner){ly=sy(Math.min(...SOR.map(p=>p[1])))-16}
- free(inner?[hx-lw/2-4,ly-12,hx+lw/2+4,ly+12]:[hx-lw/2-4,hy-44,hx+lw/2+4,hy+14]);
- if(inner){ctx.textAlign='center';ctx.textBaseline='middle';for(const b of D.sor.bld){const x=sx(b.c[0]),y=sy(b.c[1]),big=b.k==='res';const t=big?(b.l?'Bldg '+b.l:'Bldg ?'):b.t;
+ let ly=hy-28;if(!inner&&Math.abs(py-16-ly)<26)ly=py+24;if(inner){ly=sy(Math.min(...SOR.map(p=>p[1])))-16}
+ boxes.push([hx-lw/2-4,ly-12,hx+lw/2+4,ly+12],inner?[px-8,py+8,px+8,py+24]:[px-58,py-26,px+58,py+10]);
+ if(inner){ctx.textAlign='center';ctx.textBaseline='middle';for(const b of D.sor.bld){const x=sx(b.c[0]),y=sy(b.c[1]),big=b.k==='res'||b.k==='res10';const t=big?(b.l?'Bldg '+b.l+(b.k==='res10'?' · 10F':''):'Bldg ?'):b.t;
   ctx.font=(big?'700 '+Math.min(18,Math.max(11,5*s)):'600 11')+'px "Barlow Condensed",sans-serif';const tw=ctx.measureText(t).width;
   if((b.b[2]-b.b[0])*s<tw*.6&&!big)continue;free([x-tw/2,y-8,x+tw/2,y+8]);ctx.fillStyle=big?(b.l?P.txt:P.area):'#7a5a12';halo(t,x,y,P)}}
  // POIs
@@ -210,8 +210,8 @@ function draw(){
   for(const[tx,ty,al,b0,b1]of opts){if(p===sel||free([b0,ty-8,b1,ty+8])){ctx.textAlign=al;ctx.fillStyle=p===sel?CATS[p.cat].c:P.txt;halo(p.name,tx,ty,P);break}}}
  // Sorrento on top
  ctx.font='700 '+(s>1?22:18)+'px "Barlow Condensed",sans-serif';ctx.fillStyle=P.sorS;ctx.textAlign='center';ctx.textBaseline='middle';halo(lab,hx,ly,P);
- if(!inner){ctx.font='600 12px Barlow,sans-serif';ctx.fillStyle=P.txt;halo('Nandito kami',hx,hy-10,P);
- ctx.beginPath();ctx.arc(hx,hy+4,8,0,7);ctx.fillStyle=P.sorS;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke()}
+ if(!inner){ctx.font='600 12px Barlow,sans-serif';ctx.fillStyle=P.txt;halo('Bldg P · tirahan mo',px,py-16,P)}
+ {ctx.beginPath();ctx.arc(px,inner?py+16:py,inner?6:8,0,7);ctx.fillStyle=P.sorS;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke()}
  // scale bar
  const want=110/s,pow=10**Math.floor(Math.log10(want)),nice=[1,2,5,10].map(m=>m*pow).filter(v=>v<=want).pop();
  $('scale').querySelector('span').textContent=fmtD(nice);$('scale').querySelector('i').style.width=nice*s+'px';
@@ -235,7 +235,7 @@ box.addEventListener('wheel',e=>{e.preventDefault();const r=box.getBoundingClien
 box.addEventListener('pointerleave',()=>{if(!ptrs.size)tip.style.display='none'});
 function hit(px,py){let best=null,bd=14;for(const p of D.pois){if(!visible(p))continue;const d=Math.hypot(sx(p.x)-px,sy(p.y)-py);if(d<bd){if(!shown(p)||p.nb&&p!==sel)continue;bd=d;best=p}}return best}
 function hover(px,py,force){const p=hit(px,py);if(!p){tip.style.display='none';return}
- tip.innerHTML='<b>'+esc(p.name)+'</b><span>'+esc(p.subN)+(p.st?' · '+esc(p.st):'')+'</span><br>'+fmtD(p.d)+' mula Sorrento · '+walk(p.d);
+ tip.innerHTML='<b>'+esc(p.name)+'</b><span>'+esc(p.subN)+(p.st?' · '+esc(p.st):'')+'</span><br>'+fmtD(p.d)+' mula Bldg P · '+walk(p.d);
  tip.style.display='block';const tw=tip.offsetWidth,th=tip.offsetHeight;tip.style.left=Math.min(W-tw-8,Math.max(8,px+14))+'px';tip.style.top=Math.max(8,py-th-12)+'px'}
 function select(p,fly=true){sel=p;dirty=true;renderList();if(p&&fly)flyTo(p.x,p.y)}
 $('inside').onclick=()=>{select(null,false);flyTo(HOME[0],HOME[1],Math.min(W,H)/340);if(innerWidth<=900)box.scrollIntoView({behavior:reduce?'auto':'smooth'})};
@@ -267,11 +267,12 @@ async function load(){const res=await fetch('data.json');const rd=res.body.getRe
  const pois=raw.pois.filter(p=>p[0]!=='Unit N').map(([name,cat,x,y,sub,st],i)=>({name,cat,x,y,sub,st,i,subN:SUB[sub]||CATS[cat].n,lname:(name+' '+(SUB[sub]||'')+' '+CATS[cat].n+' '+sub).toLowerCase(),d:Math.hypot(x-HOME[0],y-HOME[1])}));
  const SO=raw.sor||{bld:[],am:[]};
  D={sor:{bld:SO.bld.map(([l,k,p])=>({l,k,p,b:bboxOf(p),c:centroid(p)})),am:SO.am.map(([n,x,y,k,p])=>({n,x,y,k,p}))},areas,roadsBy,named:raw.water.filter(w=>w[0]==='l'&&w[2]&&w[1]==='river').map(w=>({c:0,n:w[2],p:w[3],b:bboxOf(w[3]),w:1})).concat(roads.filter(r=>r.n).sort((a,b)=>a.c-b.c)),water:raw.water.map(([t,k,n,p])=>({t,k,n,p,b:bboxOf(p)})),bld:raw.bld.map(p=>({p,b:bboxOf(p)})),pois};
+ const bp=D.sor.bld.find(b=>b.l==='P');if(bp){HOME=bp.c;for(const p of D.pois)p.d=Math.hypot(p.x-HOME[0],p.y-HOME[1])}
  const g=D.sor.am.find(a=>a.k==='gate'&&a.n.startsWith('Main'));
- for(const b of D.sor.bld)if(b.k!=='res')b.t=g&&Math.hypot(b.c[0]-g.x,b.c[1]-g.y)<35?'Guardhouse':b.k==='row'?'Clubhouse?':'Amenity bldg';
+ for(const b of D.sor.bld)if(b.k==='amen'||b.k==='row')b.t=g&&Math.hypot(b.c[0]-g.x,b.c[1]-g.y)<35?'Guardhouse':b.k==='row'?'Clubhouse?':'Amenity bldg';
  const add=(name,x,y,sub)=>{const i=D.pois.length;D.pois.push({name,cat:'sor',x,y,sub,st:'Sorrento Oasis',i,subN:sub,nb:sub.startsWith('Condo'),lname:(name+' '+sub+' sorrento').toLowerCase(),d:Math.hypot(x-HOME[0],y-HOME[1])})};
  for(const a of D.sor.am)add(a.n,a.x,a.y,'Amenity sa loob');
- for(const b of D.sor.bld.filter(b=>b.k==='res').sort((a,b)=>(a.l||'~').localeCompare(b.l||'~',undefined,{numeric:true})))add(b.l?'Building '+b.l:'Building (walang letra sa mapa)',b.c[0],b.c[1],'Condo building, 5 palapag');
+ for(const b of D.sor.bld.filter(b=>b.k==='res'||b.k==='res10').sort((a,b)=>(a.l||'~').localeCompare(b.l||'~',undefined,{numeric:true})))add(b.l?'Building '+b.l+(b.l==='P'?' (tirahan mo)':''):'Building (walang letra sa mapa)',b.c[0],b.c[1],'Condo building, '+(b.k==='res10'?10:5)+' palapag');
  resize();view={x:HOME[0],y:HOME[1],s:fitS()};renderChips();renderNear();renderList();$('load').remove();dirty=true}
 load().catch(e=>{$('load').textContent='Hindi ma-load ang datos ng mapa. I-refresh ang page.';console.error(e)});
 requestAnimationFrame(loop);
