@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa ng Sorrento Oasis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kapitbahay na tumuturo ng daan — malinaw, praktikal, Taglish.
+   IDEA: karatula ng barangay / naka-print na mapa ng kapitbahayan, may "Nandito Kayo".
+   PICTURE: ang mapa mismo, iginuhit mula sa OpenStreetMap, malaki, may pan at zoom.
+   COLOUR and TYPE: asul na karatula sa kalsada, papel na mapa, pulang-kahel para sa Sorrento; Barlow Condensed + Barlow.
+   LAYOUT: asul na header strip, mapa sa kaliwa, panel ng hanap/listahan sa kanan; naka-stack sa phone. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1420);--ink:light-dark(#141a24,#e8edf5);--mute:light-dark(#5b6575,#9aa6b8);--line:light-dark(#e1e5ec,#253047);--panel:light-dark(#f5f7fa,#131b2a);--sign:#123c8c;--acc:#e8452c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--sign);color:#fff;padding:14px max(3vw,16px);display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 24px;border-bottom:4px solid #fff;box-shadow:0 4px 0 var(--sign)}
+h1{font:700 clamp(28px,4vw,44px)/1.05 "Barlow Condensed",sans-serif;margin:0;text-wrap:balance}
+h1 b{color:#ffd2c9;font-weight:700}
+header p{margin:0 0 4px;color:#c9d6f2;font-size:15px;max-width:60ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100vh - 92px);min-height:520px}
+#mapbox{position:relative;overflow:hidden;touch-action:none;background:#eae6dc;cursor:grab}
+#mapbox.drag{cursor:grabbing}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ctl{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.ctl button,.btn{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 22px/1 Barlow,sans-serif;cursor:pointer;box-shadow:0 2px 6px #0002}
+.ctl button.home{font-size:12px;line-height:1.05;font-weight:600}
+button:focus-visible,input:focus-visible,.chip:focus-visible,li:focus-visible{outline:3px solid #ff9a3d;outline-offset:2px}
+#tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.35;box-shadow:0 6px 18px #0003;max-width:260px;display:none;z-index:3}
+#tip b{display:block;font-size:15px}#tip span{color:var(--mute)}
+#load{position:absolute;inset:0;display:grid;place-items:center;font:600 18px Barlow,sans-serif;color:#5b6575;background:#eae6dc;z-index:4}
+.scale{position:absolute;left:12px;bottom:12px;font:600 12px Barlow,sans-serif;color:#333;background:#fffd;padding:4px 8px 6px;border-radius:6px}
+.scale i{display:block;height:6px;border:2px solid #333;border-top:0;margin-top:2px}
+aside{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.sec{padding:14px 16px;border-bottom:1px solid var(--line)}
+h2{font:700 20px/1.1 "Barlow Condensed",sans-serif;margin:0 0 8px}
+input[type=search]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 10px 6px 6px;font:500 14px Barlow,sans-serif;cursor:pointer;min-height:36px}
+.chip.off{opacity:.42}
+.chip em{font-style:normal;color:var(--mute);font-size:12px}
+.dot{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font:700 12px "Barlow Condensed",sans-serif;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px #0003}
+.near{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.near button{all:unset;cursor:pointer;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:13px;line-height:1.3;display:flex;gap:8px;align-items:flex-start}
+.near button:focus-visible{outline:3px solid #ff9a3d}
+.near small{display:block;color:var(--mute);font-size:12px}
+.near strong{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}
+#list{list-style:none;margin:0;padding:0 8px 16px;overflow-y:auto;flex:1}
+#list li{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;cursor:pointer}
+#list li:hover,#list li.sel{background:var(--bg)}
+#list .n{flex:1}#list .n b{font-weight:600;display:block;line-height:1.25}#list .n span{font-size:13px;color:var(--mute)}
+#list .d{font:600 14px Barlow,sans-serif;white-space:nowrap;text-align:right}#list .d small{display:block;color:var(--mute);font-weight:500;font-size:12px}
+.lh{display:flex;justify-content:space-between;align-items:baseline;padding:12px 16px 6px}
+.lh h2{margin:0}.lh span{font-size:13px;color:var(--mute)}
+.empty{padding:16px;color:var(--mute)}
+footer{font-size:13px;color:var(--mute);padding:10px 16px;border-top:1px solid var(--line)}
+footer a{color:inherit}
+@media(max-width:900px){main{grid-template-columns:1fr;height:auto}#mapbox{height:72vh;min-height:420px}aside{border-left:0;border-top:1px solid var(--line);overflow:visible}#list{max-height:none;overflow:visible}}
+@media(max-width:600px){header{padding:12px 14px}header p{font-size:14px}.near strong{max-width:30vw}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mapa ng <b>Sorrento Oasis</b> at mga Kalapit na Lugar</h1>
+  <p>Rosario, Pasig City · mga kalsada, paaralan, ospital, simbahan, tindahan at sakayan sa loob ng mga 1.5 km</p>
+</header>
+<main>
+  <div id="mapbox" aria-label="Mapa ng Sorrento Oasis at paligid. I-drag para gumalaw, scroll o pinch para mag-zoom.">
+    <canvas id="cv"></canvas>
+    <div id="load">Nilo-load ang mapa…</div>
+    <div class="ctl">
+      <button id="zin" aria-label="Zoom in">+</button>
+      <button id="zout" aria-label="Zoom out">−</button>
+      <button id="home" class="home" aria-label="Bumalik sa Sorrento Oasis">Sor&shy;rento</button>
+    </div>
+    <div class="scale" id="scale"><span></span><i></i></div>
+    <div id="tip"></div>
+  </div>
+  <aside>
+    <div class="sec">
+      <input type="search" id="q" placeholder="Hanapin: Jollibee, Mercury, school…" aria-label="Maghanap ng lugar">
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="sec">
+      <h2>Pinakamalapit sa Sorrento Oasis</h2>
+      <div class="near" id="near"></div>
+    </div>
+    <div class="lh"><h2 id="lt">Lahat ng lugar</h2><span id="lc"></span></div>
+    <ul id="list"></ul>
+    <footer>Distansya ay tuwid na sukat mula sa gitna ng Sorrento Oasis; ang oras ng lakad ay tantya (×1.3 ng distansya, 80 m kada minuto). Datos: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), kinuha Disyembre 2026. Puwedeng may kulang o luma nang lugar.</footer>
+  </aside>
+</main>
+<script>
+{
+const CATS={
+ mall:{n:'Mall at Supermarket',c:'#d6336c',g:'M',p:1},
+ school:{n:'Paaralan',c:'#1c7ed6',g:'S',p:1},
+ health:{n:'Ospital at Klinika',c:'#e03131',g:'+',p:1},
+ gov:{n:'Barangay, Pulis, Bumbero',c:'#123c8c',g:'B',p:1},
+ worship:{n:'Simbahan',c:'#7048e8',g:'†',p:2},
+ park:{n:'Parke at Court',c:'#2b8a3e',g:'P',p:2},
+ fuel:{n:'Gasolinahan',c:'#495057',g:'G',p:2},
+ pharmacy:{n:'Botika',c:'#0c8599',g:'Rx',p:2},
+ bank:{n:'Bangko at ATM',c:'#e67700',g:'₱',p:3},
+ food:{n:'Kainan',c:'#f76707',g:'K',p:3},
+ transit:{n:'Sakayan',c:'#5c7cfa',g:'J',p:3},
+ bldg:{n:'Gusali at Condo',c:'#868e96',g:'C',p:3},
+ shop:{n:'Tindahan',c:'#ae3ec9',g:'T',p:4}};
+const SUB={restaurant:'Restawran',fast_food:'Fast food',cafe:'Kapehan',food_court:'Food court',school:'Paaralan',kindergarten:'Preschool',college:'Kolehiyo',hospital:'Ospital',clinic:'Klinika',doctors:'Doktor',dentist:'Dentista',pharmacy:'Botika',chemist:'Botika',bank:'Bangko',atm:'ATM',fuel:'Gasolinahan',place_of_worship:'Simbahan',townhall:'Barangay / City Hall',police:'Pulis',fire_station:'Bumbero',post_office:'Padala / Post',community_centre:'Multi-purpose hall',bus_stop:'Hintuan ng bus/jeep',taxi:'Terminal ng tricycle',supermarket:'Supermarket',mall:'Mall',convenience:'Convenience store',bakery:'Panaderya',laundry:'Laundry',hardware:'Hardware',doityourself:'Hardware',park:'Parke',pitch:'Court',playground:'Palaruan',fitness_centre:'Gym',fitness_station:'Gym',sports_hall:'Covered court',hostel:'Tuluyan',water:'Water refilling',department_store:'Department store'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const box=$('mapbox'),cv=$('cv'),ctx=cv.getContext('2d'),tip=$('tip');
+let D=null,HOME=[0,0],SOR=null,W=0,H=0,DPR=1,view={x:0,y:0,s:0.6},sel=null,dirty=true,on={},q='';
+for(const k in CATS)on[k]=true;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const darkMQ=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':darkMQ.matches};
+const PAL={light:{bg:'#ece8de',res:'#e4dfd2',com:'#f1dede',ind:'#e3dde6',park:'#c7e3b6',inst:'#f2e6c4',cem:'#d3e0cc',bld:'#d6d0c3',bldE:'#c7c0b2',water:'#9cc8ec',road:['#fff','#ffd36b','#ffe7a3','#fff6d9','#fff','#fff','#fff'],cas:['#000','#c99a2e','#d1b36b','#cbbf9f','#cfc8b8','#cfc8b8','#bdb5a3'],txt:'#2b2f36',halo:'#fff',area:'#7d7462',sorF:'#e8452c33',sorS:'#e8452c',ring:'#123c8c'},
+ dark:{bg:'#151b26',res:'#1b2230',com:'#2a1f27',ind:'#211f2c',park:'#1d3324',inst:'#2c2819',cem:'#1f2b22',bld:'#262e3d',bldE:'#2f3949',water:'#1f4b73',road:['#fff','#8a6a22','#6f5a2c','#3a4458','#323b4d','#323b4d','#323b4d'],cas:['#000','#4a3a14','#3e3320','#121722','#121722','#121722','#121722'],txt:'#e6ebf3',halo:'#0b1018',area:'#8f9bb0',sorF:'#ff6a4d40',sorS:'#ff6a4d',ring:'#8fb0ff'}};
+const RW=[0,18,14,11,7,4,2],RMIN=[0,4,3.4,2.6,1.6,1,0.8];
+const fmtD=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km';
+const walk=m=>Math.max(1,Math.round(m*1.3/80))+' min lakad';
+function bboxOf(p){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const[x,y]of p){if(x<a)a=x;if(y<b)b=y;if(x>c)c=x;if(y>d)d=y}return[a,b,c,d]}
+function centroid(p){let A=0,cx=0,cy=0;for(let i=0,j=p.length-1;i<p.length;j=i++){const f=p[j][0]*p[i][1]-p[i][0]*p[j][1];A+=f;cx+=(p[j][0]+p[i][0])*f;cy+=(p[j][1]+p[i][1])*f}return A?[cx/(3*A),cy/(3*A)]:[p[0][0],p[0][1]]}
+function resize(){const r=box.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;dirty=true}
+const sx=x=>(x-view.x)*view.s+W/2,sy=y=>(y-view.y)*view.s+H/2;
+const wx=px=>(px-W/2)/view.s+view.x,wy=py=>(py-H/2)/view.s+view.y;
+function inView(b,m=0){const pad=m/view.s;return b[2]>=wx(0)-pad&&b[0]<=wx(W)+pad&&b[3]>=wy(0)-pad&&b[1]<=wy(H)+pad}
+function path(p,close){ctx.moveTo(sx(p[0][0]),sy(p[0][1]));for(let i=1;i<p.length;i++)ctx.lineTo(sx(p[i][0]),sy(p[i][1]));if(close)ctx.closePath()}
+let boxes=[];
+function free(b){for(const o of boxes)if(b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])return false;boxes.push(b);return true}
+function halo(t,x,y,P){ctx.strokeStyle=P.halo;ctx.lineWidth=3.5;ctx.lineJoin='round';ctx.strokeText(t,x,y);ctx.fillText(t,x,y)}
+function visible(p){return on[p.cat]&&(!q||p.lname.includes(q))}
+function draw(){
+ dirty=false;const P=isDark()?PAL.dark:PAL.light,s=view.s;
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=P.bg;ctx.fillRect(0,0,W,H);boxes=[];
+ for(const a of D.areas){if(!inView(a.b))continue;ctx.beginPath();path(a.p,1);ctx.fillStyle=P[a.k]||P.res;ctx.fill()}
+ ctx.lineCap='round';ctx.lineJoin='round';
+ for(const w of D.water){if(!inView(w.b,40))continue;ctx.beginPath();path(w.p,0);ctx.strokeStyle=P.water;
+  ctx.lineWidth=w.t==='l2'?1.5:w.k==='river'?Math.max(4,45*s):Math.max(1,3*s);ctx.stroke()}
+ if(s>0.55){ctx.beginPath();for(const b of D.bld){if(inView(b.b))path(b.p,1)}ctx.fillStyle=P.bld;ctx.fill();if(s>1.4){ctx.strokeStyle=P.bldE;ctx.lineWidth=0.7;ctx.stroke()}}
+ if(SOR){ctx.beginPath();path(SOR,1);ctx.fillStyle=P.sorF;ctx.fill();ctx.setLineDash([6,4]);ctx.strokeStyle=P.sorS;ctx.lineWidth=2.5;ctx.stroke();ctx.setLineDash([])}
+ const vis=r=>r.c<=3||(r.c===4&&s>0.3)||s>0.9;
+ for(const pass of[0,1])for(let c=6;c>=1;c--){ctx.beginPath();let any=0;
+  for(const r of D.roadsBy[c]){if(!vis(r)||!inView(r.b,20))continue;path(r.p,0);any=1}
+  if(!any)continue;const w=Math.max(RMIN[c],RW[c]*s);
+  if(c===6){if(pass){ctx.setLineDash([3,3]);ctx.strokeStyle=P.cas[6];ctx.lineWidth=Math.max(1,w*.6);ctx.stroke();ctx.setLineDash([])}continue}
+  if(!pass){ctx.strokeStyle=P.cas[c];ctx.lineWidth=w+(c<=3?2.5:1.6);ctx.stroke()}else{ctx.strokeStyle=P.road[c];ctx.lineWidth=w;ctx.stroke()}}
+ // distance rings
+ ctx.strokeStyle=P.ring;ctx.globalAlpha=.55;ctx.lineWidth=1.2;ctx.setLineDash([2,5]);ctx.font='600 12px Barlow,sans-serif';ctx.fillStyle=P.ring;ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const r of[250,500,1000]){ctx.beginPath();ctx.arc(sx(HOME[0]),sy(HOME[1]),r*s,0,7);ctx.stroke()}
+ ctx.setLineDash([]);ctx.globalAlpha=1;
+ for(const r of[250,500,1000]){const t=r+' m · '+Math.round(r*1.3/80)+' min',x=sx(HOME[0]),y=sy(HOME[1])-r*s;if(y>10&&r*s>40){ctx.fillStyle=P.ring;halo(t,x,y,P)}}
+ // selected line
+ if(sel){ctx.beginPath();ctx.moveTo(sx(HOME[0]),sy(HOME[1]));ctx.lineTo(sx(sel.x),sy(sel.y));ctx.strokeStyle=P.sorS;ctx.setLineDash([8,6]);ctx.lineWidth=2.5;ctx.stroke();ctx.setLineDash([])}
+ // reserve Sorrento label space
+ const hx=sx(HOME[0]),hy=sy(HOME[1]);
+ ctx.font='700 '+(s>1?22:18)+'px "Barlow Condensed",sans-serif';const lab='SORRENTO OASIS',lw=ctx.measureText(lab).width;
+ free([hx-lw/2-4,hy-44,hx+lw/2+4,hy+14]);
+ // POIs
+ const pts=[];for(const p of D.pois){if(!visible(p))continue;const pr=CATS[p.cat].p;if(!(q||p===sel||pr===1&&s>0.25||pr===2&&s>0.5||pr===3&&s>0.95||pr===4&&s>1.6))continue;const x=sx(p.x),y=sy(p.y);if(x<-20||y<-20||x>W+20||y>H+20)continue;pts.push([p,x,y])}
+ pts.sort((a,b)=>(a[0]===sel?-1:0)-(b[0]===sel?-1:0)||CATS[a[0].cat].p-CATS[b[0].cat].p||a[0].d-b[0].d);
+ // road labels
+ ctx.font='italic 600 12px Barlow,sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';
+ const placed={};
+ for(const r of D.named){if(!r.w&&!vis(r)||!inView(r.b))continue;const c=r.c;if(c>=5&&s<1.3)continue;
+  const t=r.n,tw=ctx.measureText(t).width+14;let best=null,bl=0;
+  for(let i=1;i<r.p.length;i++){const x1=sx(r.p[i-1][0]),y1=sy(r.p[i-1][1]),x2=sx(r.p[i][0]),y2=sy(r.p[i][1]),L=Math.hypot(x2-x1,y2-y1);if(L>bl){bl=L;best=[x1,y1,x2,y2]}}
+  if(!best||bl<tw)continue;const mx=(best[0]+best[2])/2,my=(best[1]+best[3])/2;if(mx<0||my<0||mx>W||my>H)continue;
+  if((placed[t]||[]).some(([a,b])=>Math.hypot(a-mx,b-my)<260))continue;
+  let ang=Math.atan2(best[3]-best[1],best[2]-best[0]);if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;
+  const hw=Math.abs(Math.cos(ang))*tw/2+Math.abs(Math.sin(ang))*7,hh=Math.abs(Math.sin(ang))*tw/2+Math.abs(Math.cos(ang))*7;
+  if(!free([mx-hw,my-hh,mx+hw,my+hh]))continue;(placed[t]=placed[t]||[]).push([mx,my]);
+  ctx.save();ctx.translate(mx,my);ctx.rotate(ang);ctx.fillStyle=r.w?(isDark()?'#8cc4ff':'#1d5f9e'):P.txt;ctx.font=(r.w?'italic 700 14px':c<=2?'italic 700 13px':'italic 600 12px')+' Barlow,sans-serif';halo(t,0,0,P);ctx.restore()}
+ // area labels
+ ctx.font='italic 500 12px Barlow,sans-serif';
+ for(const a of D.areas){if(!a.n||a.n==='Sorrento Oasis'||!inView(a.b))continue;const w=(a.b[2]-a.b[0])*s,tw=ctx.measureText(a.n).width;if(w<tw*.7||(a.b[3]-a.b[1])*s<14)continue;
+  const x=sx(a.c[0]),y=sy(a.c[1]);if(!free([x-tw/2,y-8,x+tw/2,y+8]))continue;ctx.fillStyle=P.area;halo(a.n,x,y,P)}
+ // markers then labels
+ for(const[p,x,y]of pts){const C=CATS[p.cat],r=p===sel?12:s>1.2?9:7.5;
+  if(p===sel){ctx.beginPath();ctx.arc(x,y,20,0,7);ctx.fillStyle=C.c+'40';ctx.fill()}
+  ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=C.c;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();
+  if(r>=9){ctx.fillStyle='#fff';ctx.font='700 '+(C.g.length>1?9:11)+'px "Barlow Condensed",sans-serif';ctx.textAlign='center';ctx.fillText(C.g,x,y+.5)}}
+ ctx.textAlign='left';
+ for(const[p,x,y]of pts){if(!(p===sel||q||CATS[p.cat].p<=2&&s>0.4||s>1.1))continue;
+  ctx.font=(p===sel?'700 14px':'600 12px')+' Barlow,sans-serif';const tw=ctx.measureText(p.name).width;
+  const opts=[[x+12,y,'left',x+10,x+14+tw],[x-12,y,'right',x-14-tw,x-10]];
+  for(const[tx,ty,al,b0,b1]of opts){if(p===sel||free([b0,ty-8,b1,ty+8])){ctx.textAlign=al;ctx.fillStyle=p===sel?CATS[p.cat].c:P.txt;halo(p.name,tx,ty,P);break}}}
+ // Sorrento on top
+ ctx.font='700 '+(s>1?22:18)+'px "Barlow Condensed",sans-serif';ctx.fillStyle=P.sorS;ctx.textAlign='center';ctx.textBaseline='middle';halo(lab,hx,hy-28,P);
+ ctx.font='600 12px Barlow,sans-serif';ctx.fillStyle=P.txt;halo('Nandito kami',hx,hy-10,P);
+ ctx.beginPath();ctx.arc(hx,hy+4,8,0,7);ctx.fillStyle=P.sorS;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();
+ // scale bar
+ const want=110/s,pow=10**Math.floor(Math.log10(want)),nice=[1,2,5,10].map(m=>m*pow).filter(v=>v<=want).pop();
+ $('scale').querySelector('span').textContent=fmtD(nice);$('scale').querySelector('i').style.width=nice*s+'px';
+}
+function loop(){if(dirty&&D)draw();requestAnimationFrame(loop)}
+function zoomAt(f,px=W/2,py=H/2){const ax=wx(px),ay=wy(py);view.s=Math.min(6,Math.max(0.15,view.s*f));view.x=ax-(px-W/2)/view.s;view.y=ay-(py-H/2)/view.s;dirty=true}
+function flyTo(x,y,s){const a={...view},b={x,y,s:s||Math.max(view.s,1.4)};if(reduce){Object.assign(view,b);dirty=true;return}const t0=performance.now();
+ const st=t=>{const k=Math.min(1,(t-t0)/450),e=1-(1-k)**3;view.x=a.x+(b.x-a.x)*e;view.y=a.y+(b.y-a.y)*e;view.s=a.s*(b.s/a.s)**e;dirty=true;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+// pointer interaction
+const ptrs=new Map();let lastPinch=0,moved=0;
+box.addEventListener('pointerdown',e=>{if(e.target.closest('.ctl'))return;box.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0;box.classList.add('drag')});
+box.addEventListener('pointermove',e=>{const r=box.getBoundingClientRect();
+ if(!ptrs.has(e.pointerId)){if(e.pointerType==='mouse')hover(e.clientX-r.left,e.clientY-r.top);return}
+ const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+ if(ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(lastPinch)zoomAt(d/lastPinch,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);lastPinch=d;moved=9;return}
+ const dx=e.clientX-prev[0],dy=e.clientY-prev[1];moved+=Math.abs(dx)+Math.abs(dy);view.x-=dx/view.s;view.y-=dy/view.s;dirty=true;tip.style.display='none'});
+const up=e=>{const r=box.getBoundingClientRect();if(ptrs.has(e.pointerId)&&moved<6&&ptrs.size===1){const p=hit(e.clientX-r.left,e.clientY-r.top);select(p,false);if(p)hover(e.clientX-r.left,e.clientY-r.top,true);else tip.style.display='none'}
+ ptrs.delete(e.pointerId);if(ptrs.size<2)lastPinch=0;if(!ptrs.size)box.classList.remove('drag')};
+box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+box.addEventListener('wheel',e=>{e.preventDefault();const r=box.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*0.0018),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+box.addEventListener('pointerleave',()=>{if(!ptrs.size)tip.style.display='none'});
+function hit(px,py){let best=null,bd=14;for(const p of D.pois){if(!visible(p))continue;const d=Math.hypot(sx(p.x)-px,sy(p.y)-py);if(d<bd){const pr=CATS[p.cat].p,s=view.s;if(!(q||p===sel||pr===1&&s>0.25||pr===2&&s>0.5||pr===3&&s>0.95||pr===4&&s>1.6))continue;bd=d;best=p}}return best}
+function hover(px,py,force){const p=hit(px,py);if(!p){tip.style.display='none';return}
+ tip.innerHTML='<b>'+esc(p.name)+'</b><span>'+esc(p.subN)+(p.st?' · '+esc(p.st):'')+'</span><br>'+fmtD(p.d)+' mula Sorrento · '+walk(p.d);
+ tip.style.display='block';const tw=tip.offsetWidth,th=tip.offsetHeight;tip.style.left=Math.min(W-tw-8,Math.max(8,px+14))+'px';tip.style.top=Math.max(8,py-th-12)+'px'}
+function select(p,fly=true){sel=p;dirty=true;renderList();if(p&&fly)flyTo(p.x,p.y)}
+$('zin').onclick=()=>zoomAt(1.5);$('zout').onclick=()=>zoomAt(1/1.5);$('home').onclick=()=>{select(null,false);tip.style.display='none';flyTo(HOME[0],HOME[1],fitS())};
+box.tabIndex=0;box.addEventListener('keydown',e=>{const k=e.key,st=80/view.s;if(k==='+'||k==='=')zoomAt(1.4);else if(k==='-')zoomAt(1/1.4);else if(k==='ArrowLeft')view.x-=st;else if(k==='ArrowRight')view.x+=st;else if(k==='ArrowUp')view.y-=st;else if(k==='ArrowDown')view.y+=st;else return;e.preventDefault();dirty=true});
+const fitS=()=>Math.min(W,H)/1500;
+// panel
+function renderChips(){const cnt={};for(const p of D.pois)cnt[p.cat]=(cnt[p.cat]||0)+1;
+ $('chips').innerHTML=Object.entries(CATS).filter(([k])=>cnt[k]).map(([k,c])=>'<button class="chip'+(on[k]?'':' off')+'" data-k="'+k+'" aria-pressed="'+on[k]+'"><span class="dot" style="background:'+c.c+'">'+c.g+'</span>'+c.n+' <em>'+cnt[k]+'</em></button>').join('')}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;on[b.dataset.k]=!on[b.dataset.k];renderChips();renderList();dirty=true});
+function renderNear(){const want=[['mall','Mall/Supermarket'],['school','Paaralan'],['health','Ospital/Klinika'],['pharmacy','Botika'],['worship','Simbahan'],['gov','Barangay/Pulis'],['fuel','Gasolinahan'],['bank','Bangko/ATM'],['food','Kainan'],['transit','Sakayan']];
+ $('near').innerHTML=want.map(([k,l])=>{const p=D.pois.filter(x=>x.cat===k).sort((a,b)=>a.d-b.d)[0];if(!p)return'';const c=CATS[k];
+  return'<button data-i="'+p.i+'"><span class="dot" style="background:'+c.c+'">'+c.g+'</span><span><small>'+l+'</small><strong>'+esc(p.name)+'</strong><small>'+fmtD(p.d)+' · '+walk(p.d)+'</small></span></button>'}).join('')}
+$('near').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(D.pois[+b.dataset.i])});
+function renderList(){const L=D.pois.filter(visible).sort((a,b)=>a.d-b.d);$('lc').textContent=L.length+' lugar';$('lt').textContent=q?'Resulta ng hanap':'Lahat ng lugar, pinakamalapit muna';
+ $('list').innerHTML=L.length?L.slice(0,250).map(p=>{const c=CATS[p.cat];return'<li tabindex="0" data-i="'+p.i+'"'+(p===sel?' class="sel"':'')+'><span class="dot" style="background:'+c.c+'">'+c.g+'</span><span class="n"><b>'+esc(p.name)+'</b><span>'+esc(p.subN)+(p.st?' · '+esc(p.st):'')+'</span></span><span class="d">'+fmtD(p.d)+'<small>'+walk(p.d)+'</small></span></li>'}).join(''):'<li class="empty">Walang nahanap. Subukan ang ibang salita o buksan ang mga kategorya sa itaas.</li>'}
+$('list').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(li){select(D.pois[+li.dataset.i]);if(innerWidth<=900)box.scrollIntoView({behavior:reduce?'auto':'smooth'})}});
+$('list').addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('li[data-i]');if(li)select(D.pois[+li.dataset.i])}});
+$('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();renderList();dirty=true;const L=D.pois.filter(visible);if(q&&L.length&&L.length<=40){const b=bboxOf(L.map(p=>[p.x,p.y]));const s=Math.min(3,Math.min(W/(b[2]-b[0]+200),H/(b[3]-b[1]+200)));flyTo((b[0]+b[2])/2,(b[1]+b[3])/2,Math.max(.3,s))}});
+new ResizeObserver(()=>resize()).observe(box);
+new MutationObserver(()=>dirty=true).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+darkMQ.addEventListener('change',()=>dirty=true);
+async function load(){const res=await fetch('data.json');const rd=res.body.getReader();const parts=[];let got=0;
+ for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('load').textContent='Nilo-load ang mapa… '+Math.round(got/1024)+' KB'}
+ const raw=JSON.parse(await new Blob(parts).text());
+ const areas=raw.areas.map(([k,n,p])=>({k,n,p,b:bboxOf(p),c:centroid(p)}));areas.sort((a,b)=>(b.b[2]-b.b[0])*(b.b[3]-b.b[1])-(a.b[2]-a.b[0])*(a.b[3]-a.b[1]));
+ const s=areas.find(a=>a.n==='Sorrento Oasis');if(s){SOR=s.p;HOME=s.c}
+ const roads=raw.roads.map(([c,n,p])=>({c,n,p,b:bboxOf(p)}));const roadsBy=[[],[],[],[],[],[],[]];for(const r of roads)roadsBy[r.c].push(r);
+ const pois=raw.pois.map(([name,cat,x,y,sub,st],i)=>({name,cat,x,y,sub,st,i,subN:SUB[sub]||CATS[cat].n,lname:(name+' '+(SUB[sub]||'')+' '+CATS[cat].n+' '+sub).toLowerCase(),d:Math.hypot(x-HOME[0],y-HOME[1])}));
+ D={areas,roadsBy,named:raw.water.filter(w=>w[0]==='l'&&w[2]&&w[1]==='river').map(w=>({c:0,n:w[2],p:w[3],b:bboxOf(w[3]),w:1})).concat(roads.filter(r=>r.n).sort((a,b)=>a.c-b.c)),water:raw.water.map(([t,k,n,p])=>({t,k,n,p,b:bboxOf(p)})),bld:raw.bld.map(p=>({p,b:bboxOf(p)})),pois};
+ resize();view={x:HOME[0],y:HOME[1],s:fitS()};renderChips();renderNear();renderList();$('load').remove();dirty=true}
+load().catch(e=>{$('load').textContent='Hindi ma-load ang datos ng mapa. I-refresh ang page.';console.error(e)});
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
